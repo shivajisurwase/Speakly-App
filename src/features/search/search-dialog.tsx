@@ -2,24 +2,25 @@
 
 import { BookOpen, Clock, MessageSquareText, Search, SearchX, X, type LucideIcon } from 'lucide-react';
 import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { InlineSpinner } from '@/components/common/Spinner';
 import { Mr } from '@/components/learning/bits';
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from '@/components/ui/dialog';
+import { useDebouncedText } from '@/hooks/use-debounced-text';
 import { useJson } from '@/hooks/use-json';
 import { cn } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { searchForgotten, searchRemembered, searchesCleared, selectRecentSearches } from '@/store/slices/progress-slice';
 import type { SearchEntry } from '@/types/summaries';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { entryHref, highlight, loadSearchIndex, searchIndex, suggest, type FoundKind } from './search';
+import { entryHref, highlight, loadPrepared, searchIndex, suggest, type FoundKind } from './search';
 
 const ICONS: Record<FoundKind, LucideIcon> = { word: BookOpen, sentence: MessageSquareText };
 const EXAMPLES = ['improve', 'सुधारणे', 'closure', 'मी ऑफिसला जात आहे', 'borrow', 'उशीर'];
 const PER_GROUP = 6;
+const MORE = 30;
 
 function Highlight({ text, query }: { text: string; query: string }) {
   return highlight(text, query).map((part, i) =>
@@ -36,8 +37,10 @@ function Highlight({ text, query }: { text: string; query: string }) {
 const CHIP = 'inline-flex min-h-9 items-center rounded-pill border bg-card px-3 text-label text-ink-secondary transition-colors hover:border-primary/40 hover:text-ink';
 const HEADING = 'text-overline uppercase text-ink-muted';
 
+type SearchDialogProps = { open: boolean; onOpenChange: (open: boolean) => void; onPick: (href: Route) => void };
+
 /** Searches the words and sentences, in English and Marathi. Full screen on phones, a panel on larger screens. */
-export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function SearchDialog({ open, onOpenChange, onPick }: SearchDialogProps) {
   const { t } = useTranslation('Search');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,25 +51,64 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           className="fixed inset-0 z-overlay flex flex-col bg-card outline-none sm:inset-x-0 sm:bottom-auto sm:top-[8vh] sm:mx-auto sm:max-h-[80vh] sm:w-[calc(100%-3rem)] sm:max-w-2xl sm:rounded-md sm:border sm:shadow-lg"
         >
           <DialogTitle className="sr-only">{t('title')}</DialogTitle>
-          <SearchPanel onClose={() => onOpenChange(false)} />
+          <SearchPanel onPick={onPick} />
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
   );
 }
 
-function SearchPanel({ onClose }: { onClose: () => void }) {
+type OptionProps = {
+  id: string;
+  at: number;
+  entry: SearchEntry;
+  kind: FoundKind;
+  term: string;
+  isActive: boolean;
+  onActive: (at: number) => void;
+  onOpen: (entry: SearchEntry, term: string) => void;
+};
+
+/** Memoised: moving through the results only draws the two that change. */
+const Option = memo(function Option({ id, at, entry, kind, term, isActive, onActive, onOpen }: OptionProps) {
+  const Icon = ICONS[kind];
+  return (
+    <div
+      id={id}
+      role="option"
+      aria-selected={isActive}
+      onMouseMove={() => !isActive && onActive(at)}
+      onClick={() => onOpen(entry, term)}
+      className={cn('flex cursor-pointer items-center gap-3 rounded-sm px-2 py-2.5', isActive && 'bg-accent')}
+    >
+      <span className="grid size-9 shrink-0 place-items-center rounded-xs bg-surface-sunken text-ink-secondary">
+        <Icon size={18} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="line-clamp-2 text-label text-ink">
+          <Highlight text={entry.en} query={term} />
+        </span>
+        <Mr className="line-clamp-1 text-body-sm text-ink-secondary">
+          <Highlight text={entry.mr} query={term} />
+        </Mr>
+      </span>
+      <span className="hidden max-w-36 shrink-0 truncate text-caption capitalize text-ink-muted sm:block">{entry.note}</span>
+    </div>
+  );
+});
+
+function SearchPanel({ onPick }: { onPick: (href: Route) => void }) {
   const { t } = useTranslation('Search');
   const { t: tCommon } = useTranslation('Common');
-  const router = useRouter();
   const dispatch = useAppDispatch();
   const recent = useAppSelector(selectRecentSearches);
-  const { data: index, failed, retry } = useJson(loadSearchIndex);
+  const { data: index, failed, retry } = useJson(loadPrepared);
 
-  const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState<FoundKind | null>(null);
+  const { text: query, settled, setText: setQuery } = useDebouncedText(200);
+  const [limits, setLimits] = useState<Partial<Record<FoundKind, number>>>({});
+  const [isAdding, startAdding] = useTransition();
   const [active, setActive] = useState(0);
-  const term = useDeferredValue(query.trim());
+  const term = settled.trim();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -74,24 +116,26 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const groups = useMemo(() => (index ? searchIndex(index, term) : []), [index, term]);
   const suggestions = useMemo(() => (index ? suggest(index, term) : []), [index, term]);
   const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
-  const visible = groups.map((group) => ({ ...group, shown: group.kind === expanded ? group.entries : group.entries.slice(0, PER_GROUP) }));
+  const visible = groups.map((group) => ({ ...group, shown: group.entries.slice(0, limits[group.kind] ?? PER_GROUP) }));
   const flat = visible.flatMap((group) => group.shown);
 
-  const search = (value: string) => {
-    setQuery(value);
-    setExpanded(null);
+  const search = (value: string, now = false) => {
+    setQuery(value, now);
+    setLimits({});
     setActive(0);
     listRef.current?.scrollTo(0, 0);
   };
   const pick = (value: string) => {
-    search(value);
+    search(value, true);
     inputRef.current?.focus();
   };
-  const open = (entry: SearchEntry) => {
-    dispatch(searchRemembered(query));
-    router.push(entryHref(entry) as Route);
-    onClose();
-  };
+  const open = useCallback(
+    (entry: SearchEntry, searched: string) => {
+      dispatch(searchRemembered(searched));
+      onPick(entryHref(entry) as Route);
+    },
+    [dispatch, onPick]
+  );
 
   // Keeps the option chosen with the arrow keys in view.
   useEffect(() => {
@@ -100,13 +144,21 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
 
   const onKeyDown = (event: KeyboardEvent) => {
     // Enter also confirms a word in Marathi keyboards; that one isn't for us.
-    if (!flat.length || event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Enter' && index && query.trim() !== term) {
+      // Enter right after typing: the list still shows the text before, so search for the new one now.
+      event.preventDefault();
+      const best = searchIndex(index, query)[0]?.entries[0];
+      if (best) open(best, query);
+      return;
+    }
+    if (!flat.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       setActive((at) => (at + (event.key === 'ArrowDown' ? 1 : -1) + flat.length) % flat.length);
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      open(flat[active] ?? flat[0]);
+      open(flat[active] ?? flat[0], term);
     }
   };
 
@@ -174,7 +226,6 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
         <div className="p-2">
           {visible.map(({ kind, entries, shown }, groupIndex) => {
             const first = visible.slice(0, groupIndex).reduce((sum, group) => sum + group.shown.length, 0);
-            const Icon = ICONS[kind];
             const headingId = `${listId}-${kind}`;
             return (
               <div key={kind} className="pb-2">
@@ -184,39 +235,14 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                 <div id={`${headingId}-list`} role="listbox" aria-labelledby={headingId}>
                   {shown.map((entry, i) => {
                     const at = first + i;
-                    return (
-                      <div
-                        key={entry.id}
-                        id={`${listId}-${at}`}
-                        role="option"
-                        aria-selected={at === active}
-                        onMouseMove={() => at !== active && setActive(at)}
-                        onClick={() => open(entry)}
-                        className={cn('flex cursor-pointer items-center gap-3 rounded-sm px-2 py-2.5', at === active && 'bg-accent')}
-                      >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-xs bg-surface-sunken text-ink-secondary">
-                          <Icon size={18} aria-hidden />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 text-label text-ink">
-                            <Highlight text={entry.en} query={term} />
-                          </span>
-                          <Mr className="line-clamp-1 text-body-sm text-ink-secondary">
-                            <Highlight text={entry.mr} query={term} />
-                          </Mr>
-                        </span>
-                        <span className="hidden max-w-36 shrink-0 truncate text-caption capitalize text-ink-muted sm:block">{entry.note}</span>
-                      </div>
-                    );
+                    return <Option key={entry.id} id={`${listId}-${at}`} at={at} entry={entry} kind={kind} term={term} isActive={at === active} onActive={setActive} onOpen={open} />;
                   })}
                 </div>
                 {shown.length < entries.length && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setExpanded(kind);
-                      setActive(0);
-                    }}
+                    aria-busy={isAdding}
+                    onClick={() => startAdding(() => setLimits({ ...limits, [kind]: shown.length + MORE }))}
                     className="min-h-9 rounded-xs px-2 text-label text-brand-teal-text hover:underline"
                   >
                     {t('more', { total: entries.length - shown.length })}

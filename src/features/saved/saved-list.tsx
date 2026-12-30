@@ -2,8 +2,8 @@
 
 import { Bookmark, SearchX } from 'lucide-react';
 import type { Route } from 'next';
-import Link from 'next/link';
-import { useState } from 'react';
+import { AppLink } from '@/components/common/AppLink';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { InlineSpinner } from '@/components/common/Spinner';
@@ -11,6 +11,7 @@ import { CARD_GRID, Mr } from '@/components/learning/bits';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { Chips, ListFilter } from '@/components/learning/filters';
 import { entryHref, loadSearchIndex, normalise } from '@/features/search/search';
+import { useDebouncedText } from '@/hooks/use-debounced-text';
 import { useJson } from '@/hooks/use-json';
 import { useAppSelector } from '@/store/hooks';
 import { savedKey, selectIsReady, selectSaved, type SavedKey, type SavedKind } from '@/store/slices/progress-slice';
@@ -25,18 +26,19 @@ export function SavedList() {
   const isReady = useAppSelector(selectIsReady);
   const saved = useAppSelector(selectSaved);
   const { data: index, failed, retry } = useJson(loadSearchIndex, isReady && saved.length > 0);
-  const [text, setText] = useState('');
+  const { text, settled, setText } = useDebouncedText();
   const [kind, setKind] = useState<SavedKind | 'all'>('all');
+  const shownKind = useDeferredValue(kind);
+  const byKey = useMemo(() => new Map(index?.map((entry) => [savedKey(entry.k, entry.id), { entry, kind: entry.k }])), [index]);
 
   if (isReady && !saved.length) return <EmptyState icon={Bookmark} variant="dashed" size="lg" title={t('emptyTitle')} description={t('emptyText')} />;
   if (failed) return <EmptyState icon={SearchX} variant="dashed" title={tCommon('loadFailed')} action={{ label: tCommon('retry'), onClick: retry }} />;
   if (!index) return <InlineSpinner label={tCommon('loading')} />;
 
-  const byKey = new Map(index.map((entry) => [savedKey(entry.k, entry.id), { entry, kind: entry.k }]));
   const items = saved.flatMap((key) => byKey.get(key as SavedKey) ?? []);
-  const query = normalise(text);
+  const query = normalise(settled);
   const found = items.filter(
-    (item) => (kind === 'all' || item.kind === kind) && (!query || normalise(`${item.entry.en} ${item.entry.mr}`).includes(query))
+    (item) => (shownKind === 'all' || item.kind === shownKind) && (!query || normalise(`${item.entry.en} ${item.entry.mr}`).includes(query))
   );
 
   return (
@@ -56,11 +58,11 @@ export function SavedList() {
       ) : (
         <ul className={CARD_GRID}>
           {found.map(({ entry, kind: entryKind }) => (
-            <li key={savedKey(entryKind, entry.id)} className="relative flex min-w-0 items-start gap-1 rounded-md border bg-card py-3 pl-4 pr-2 shadow-sm transition-colors hover:border-primary/40">
+            <li key={savedKey(entryKind, entry.id)} className="relative flex min-w-0 items-start gap-1 rounded-md border bg-card py-3 pl-4 pr-2 shadow-sm transition-colors hover:border-primary/40 has-[[data-pending]]:border-primary has-[[data-pending]]:bg-accent">
               <div className="min-w-0 flex-1">
-                <Link href={entryHref(entry) as Route} className="text-label-lg text-ink outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:shadow-focus">
+                <AppLink href={entryHref(entry) as Route} className="text-label-lg text-ink outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:shadow-focus">
                   {entry.en}
-                </Link>
+                </AppLink>
                 <Mr as="p" className="mt-0.5 text-body-sm text-ink-secondary">{entry.mr}</Mr>
                 <p className="mt-1.5 text-caption text-ink-muted">{t(`kind.${entryKind}`)}</p>
               </div>

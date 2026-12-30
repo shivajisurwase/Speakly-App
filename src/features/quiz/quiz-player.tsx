@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, RotateCcw, Trophy, X } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Meter, Mr, Panel } from '@/components/learning/bits';
@@ -94,9 +94,9 @@ export function QuizPlayer({ items: firstItems, kind, onRestart }: QuizPlayerPro
                     {quizItem.explanation}
                   </Mr>
                   {quizItem.wordId && (
-                    <Link href={`/dictionary/${quizItem.wordId}`} className="inline-block text-label text-brand-teal-text hover:underline">
+                    <AppLink href={`/dictionary/${quizItem.wordId}`} className="inline-block text-label text-brand-teal-text hover:underline">
                       {t('seeWord')}
-                    </Link>
+                    </AppLink>
                   )}
                 </div>
               </Panel>

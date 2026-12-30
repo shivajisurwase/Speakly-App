@@ -3,27 +3,29 @@
 import { Volume2 } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { canSpeak, onVoicesChange, speak, type SpokenLanguage } from '@/lib/speak';
 import { cn } from '@/lib/utils';
+import { useSettings } from '@/store/settings-store';
 import { ICON_BUTTON } from './bookmark-button';
 
-const never = () => () => {};
-const useCanSpeak = () => useSyncExternalStore(never, () => 'speechSynthesis' in window, () => true);
+type SpeakButtonProps = { text: string; language?: SpokenLanguage; className?: string };
 
-function speak(text: string) {
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = 'en-IN';
-  speech.rate = 0.9;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(speech);
-}
-
-/** Reads English aloud with the voice built into the device. Hidden where there is none. */
-export function SpeakButton({ text, className }: { text: string; className?: string }) {
+/** Reads the text aloud with a voice of the device (see src/lib/speak.ts). Hidden where there is none for the language, and for Marathi when switched off in Settings. */
+export function SpeakButton({ text, language = 'en', className }: SpeakButtonProps) {
   const { t } = useTranslation('Shared');
-  if (!useCanSpeak()) return null;
+  const isAvailable = useSyncExternalStore(onVoicesChange, () => canSpeak(language), () => language === 'en');
+  // Not before the settings are read, so buttons that are switched off don't flash.
+  const isOn = useSettings((state) => language === 'en' || (state.isReady && state.hasMarathiVoice));
+  if (!isAvailable || !isOn) return null;
 
+  const label = t(language === 'mr' ? 'listenMarathi' : 'listen', { name: text });
   return (
-    <button type="button" aria-label={t('listen', { name: text })} onClick={() => speak(text)} className={cn(ICON_BUTTON, className)}>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={() => speak(text, language)}
+      className={cn(ICON_BUTTON, language === 'mr' && 'text-brand-teal-text hover:text-brand-teal-text', className)}
+    >
       <Volume2 size={20} aria-hidden />
     </button>
   );

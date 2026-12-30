@@ -1,4 +1,4 @@
-import { lazyJson } from '@/lib/load-json';
+import { lazy, lazyJson } from '@/lib/load-json';
 import type { SearchEntry, SearchKind } from '@/types/summaries';
 
 export const loadSearchIndex = lazyJson<SearchEntry[]>('/search-index.json');
@@ -25,25 +25,23 @@ export const normalise = (text: string) =>
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim();
 
-type Prepared = { entry: SearchEntry; en: string; mr: string; more: string };
+export type Prepared = { entry: SearchEntry; kind: FoundKind; en: string; mr: string; more: string };
 
-let prepared: { from: SearchEntry[]; items: Prepared[] } | undefined;
+const PART = 200;
 
-/** Normalises each entry once per index instead of on every key press. */
-function prepare(index: SearchEntry[]): Prepared[] {
-  if (prepared?.from !== index) {
-    prepared = {
-      from: index,
-      items: index.map((entry) => ({
-        entry,
-        en: normalise(entry.en),
-        mr: normalise(entry.mr),
-        more: normalise(`${entry.more} ${entry.note}`),
-      })),
-    };
+/** The words and sentences, ready to search. Prepared in small parts, so the page answers keys and clicks meanwhile. */
+export const loadPrepared = lazy(async () => {
+  const prepared: Prepared[] = [];
+  const index = await loadSearchIndex();
+  for (let start = 0; start < index.length; start += PART) {
+    for (const entry of index.slice(start, start + PART)) {
+      if (!isFindable(entry.k)) continue;
+      prepared.push({ entry, kind: entry.k, en: normalise(entry.en), mr: normalise(entry.mr), more: normalise(`${entry.more} ${entry.note}`) });
+    }
+    await new Promise((resolve) => setTimeout(resolve));
   }
-  return prepared.items;
-}
+  return prepared;
+});
 
 function scoreField(text: string, query: string): number {
   if (text === query) return 100;
@@ -70,15 +68,14 @@ function score({ en, mr, more }: Prepared, query: string, tokens: string[]): num
 export type SearchGroup = { kind: FoundKind; entries: SearchEntry[] };
 
 /** Matches grouped by kind, the group with the best match first. */
-export function searchIndex(index: SearchEntry[], rawQuery: string): SearchGroup[] {
+export function searchIndex(index: Prepared[], rawQuery: string): SearchGroup[] {
   const query = normalise(rawQuery);
   if (!query) return [];
   const tokens = query.split(' ');
 
   const groups = new Map<FoundKind, { best: number; matches: { entry: SearchEntry; score: number }[] }>();
-  for (const item of prepare(index)) {
-    const kind = item.entry.k;
-    if (!isFindable(kind)) continue;
+  for (const item of index) {
+    const { kind } = item;
     const points = score(item, query, tokens);
     if (!points) continue;
     const group = groups.get(kind) ?? { best: 0, matches: [] };
@@ -95,12 +92,12 @@ export function searchIndex(index: SearchEntry[], rawQuery: string): SearchGroup
 }
 
 /** Words that begin with what has been typed so far. */
-export function suggest(index: SearchEntry[], rawQuery: string, limit = 5): string[] {
+export function suggest(index: Prepared[], rawQuery: string, limit = 5): string[] {
   const query = normalise(rawQuery);
   if (!query) return [];
   const found = new Set<string>();
-  for (const { entry, en, mr } of prepare(index)) {
-    if (entry.k !== 'word') continue;
+  for (const { entry, kind, en, mr } of index) {
+    if (kind !== 'word') continue;
     if (en !== query && en.startsWith(query)) found.add(entry.en);
     else if (mr !== query && mr.startsWith(query)) found.add(entry.mr.split(' / ')[0]);
     if (found.size >= limit) break;

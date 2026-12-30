@@ -1,10 +1,11 @@
 import { Lightbulb } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { COLUMNS, Mr, Panel, Section } from '@/components/learning/bits';
+import { COLUMNS, Panel, Section } from '@/components/learning/bits';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { LearningPage } from '@/components/learning/learning-page';
 import { PreviousNext } from '@/components/learning/previous-next';
+import { SpokenMr } from '@/components/learning/spoken-mr';
 import { SpeakButton } from '@/components/learning/speak-button';
 import { getInterviewCategory, getInterviewQuestion, interviewQuestions, neighbours } from '@/data';
 import { getT } from '@/lib/i18n/server';
@@ -35,9 +36,7 @@ export default async function InterviewQuestionPage({ params }: PageProps<'/inte
             <BookmarkButton kind="interview" id={item.id} name={item.question} />
           </div>
         </div>
-        <Mr as="p" className="text-body-lg text-brand-teal-text">
-          {item.questionMr}
-        </Mr>
+        <SpokenMr className="text-body-lg text-brand-teal-text">{item.questionMr}</SpokenMr>
         <p className="flex items-center gap-2 text-body-sm text-ink-secondary">
           <Lightbulb size={16} className="shrink-0 text-warning-text" aria-hidden />
           {t('showAnswer')}
@@ -51,9 +50,7 @@ export default async function InterviewQuestionPage({ params }: PageProps<'/inte
         </Section>
         <Section title={t('explanation')}>
           <Panel>
-            <Mr as="p" className="text-body text-ink">
-              {item.explanationMr}
-            </Mr>
+            <SpokenMr className="text-body text-ink">{item.explanationMr}</SpokenMr>
           </Panel>
         </Section>
         <Section title={t('vocabulary')}>

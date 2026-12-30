@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleCheck, Flame, GraduationCap, Trophy } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import { useTranslation } from 'react-i18next';
 import { Meter, Panel, Section } from '@/components/learning/bits';
 import { ProgressCard } from '@/components/learning/cards';
@@ -9,8 +9,9 @@ import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { QUIZ_TYPES, type QuizType } from '@/features/quiz/generate';
 import { useAppSelector } from '@/store/hooks';
+import { useSettings } from '@/store/settings-store';
 import {
-  countStreak, dayKey, selectActivity, selectAverageScore, selectCompletedLessons, selectDailyGoal, selectIsReady, selectLearnedWords,
+  countStreak, dayKey, selectActivity, selectAverageScore, selectCompletedLessons, selectIsReady, selectLearnedWords,
   selectQuizResults,
 } from '@/store/slices/progress-slice';
 
@@ -32,7 +33,7 @@ export function ProgressReport({ categories, totalLessons }: ProgressReportProps
   const learned = useAppSelector(selectLearnedWords);
   const completed = useAppSelector(selectCompletedLessons);
   const activity = useAppSelector(selectActivity);
-  const goal = useAppSelector(selectDailyGoal);
+  const goal = useSettings((state) => state.dailyGoal);
   const results = useAppSelector(selectQuizResults);
   const averageScore = useAppSelector(selectAverageScore);
 
@@ -99,7 +100,7 @@ export function ProgressReport({ categories, totalLessons }: ProgressReportProps
             {results.length === 0 ? (
               <div className="space-y-3 py-4 text-center">
                 <p className="text-body-sm text-ink-secondary">{t('noQuizzes')}</p>
-                <Link href="/quiz" className={buttonVariants({ size: 'sm' })}>{t('takeQuiz')}</Link>
+                <AppLink href="/quiz" className={buttonVariants({ size: 'sm' })}>{t('takeQuiz')}</AppLink>
               </div>
             ) : (
               <ul className="divide-y">

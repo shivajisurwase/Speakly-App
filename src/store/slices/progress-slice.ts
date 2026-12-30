@@ -7,7 +7,6 @@ export type SavedKey = `${SavedKind}:${string}`;
 export const savedKey = (kind: SavedKind, id: string): SavedKey => `${kind}:${id}`;
 
 const PROGRESS_STORAGE_KEY = 'learning-progress';
-export const DAILY_GOALS = [5, 10, 15, 20];
 const MAX_RECENT_WORDS = 12;
 const MAX_RECENT_SEARCHES = 8;
 const MAX_QUIZ_RESULTS = 50;
@@ -17,8 +16,6 @@ const texts = z.catch(z.array(z.string()), []);
 const recentWord = z.object({ id: z.string(), en: z.string(), mr: z.string() });
 const quizResult = z.object({ kind: z.string(), score: z.number(), total: z.number(), at: z.number() });
 const progressSchema = z.object({
-  level: z.catch(z.enum(['beginner', 'intermediate', 'advanced']), 'beginner'),
-  dailyGoal: z.catch(z.number().check(z.gte(1)), 10),
   saved: texts,
   learnedWords: texts,
   completedLessons: texts,
@@ -97,12 +94,6 @@ const progressSlice = createSlice({
     /** Dispatched in the browser: the server can't see localStorage, so the first render shows no progress. */
     progressRestored: (_state, action: PayloadAction<Progress>) => ({ ...action.payload, isReady: true }),
     progressReset: (): ProgressState => ({ ...emptyProgress(), isReady: true }),
-    levelChanged: (state, action: PayloadAction<Progress['level']>) => {
-      state.level = action.payload;
-    },
-    dailyGoalChanged: (state, action: PayloadAction<number>) => {
-      state.dailyGoal = action.payload;
-    },
     savedToggled: (state, action: PayloadAction<SavedKey>) => {
       toggle(state.saved, action.payload);
     },
@@ -147,8 +138,6 @@ const progressSlice = createSlice({
   },
   selectors: {
     selectIsReady: (state) => state.isReady,
-    selectLevel: (state) => state.level,
-    selectDailyGoal: (state) => state.dailyGoal,
     selectSaved: (state) => state.saved,
     selectIsSaved: (state, key: SavedKey) => state.saved.includes(key),
     selectLearnedWords: (state) => state.learnedWords,
@@ -163,11 +152,11 @@ const progressSlice = createSlice({
 });
 
 export const {
-  progressRestored, progressReset, levelChanged, dailyGoalChanged, savedToggled, wordLearnedToggled, lessonToggled,
+  progressRestored, progressReset, savedToggled, wordLearnedToggled, lessonToggled,
   quizFinished, wordViewed, searchRemembered, searchForgotten, searchesCleared,
 } = progressSlice.actions;
 export const {
-  selectIsReady, selectLevel, selectDailyGoal, selectSaved, selectIsSaved, selectLearnedWords, selectIsLearned,
+  selectIsReady, selectSaved, selectIsSaved, selectLearnedWords, selectIsLearned,
   selectCompletedLessons, selectIsLessonDone, selectRecentWords, selectRecentSearches, selectQuizResults, selectActivity,
 } = progressSlice.selectors;
 

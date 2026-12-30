@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { Route } from "next"
-import Link from "next/link"
+import { AppLink } from "@/components/common/AppLink"
 import { usePathname } from "next/navigation"
 import { useTranslation } from "react-i18next"
 import { ChevronRight, Circle, Menu, type LucideIcon } from "lucide-react"
@@ -114,7 +114,7 @@ function MenuNode({
     if (depth > 0) return null
 
     return (
-      <Link
+      <AppLink
         aria-current={active ? "page" : undefined}
         href={hasSubmenu ? "#" : (item.path as Route)}
         onClick={(e) => {
@@ -122,24 +122,24 @@ function MenuNode({
         }}
         title={item.name}
         className={cn(
-          "flex items-center justify-center h-10 w-10 mx-auto rounded-sm text-sm transition-colors duration-150",
+          "flex items-center justify-center h-10 w-10 mx-auto rounded-sm text-sm transition-colors duration-150 has-[[data-pending]]:bg-primary/15 has-[[data-pending]]:text-primary",
           active
             ? "bg-primary/15 text-primary"
             : "text-foreground/65 hover:bg-primary/15 hover:text-foreground"
         )}
       >
         <Icon className="h-4 w-4 shrink-0" />
-      </Link>
+      </AppLink>
     )
   }
 
   if (!hasSubmenu) {
     return (
-      <Link
+      <AppLink
         aria-current={active ? "page" : undefined}
         href={item.path as Route}
         className={cn(
-          "flex items-center gap-2.5 h-10 rounded-r-sm px-3 text-sm transition-colors duration-150",
+          "flex items-center gap-2.5 h-10 rounded-r-sm px-3 text-sm transition-colors duration-150 has-[[data-pending]]:bg-primary/15 has-[[data-pending]]:text-primary",
           depth === 0 && "border-l-[3px]",
           depth === 0 &&
             (active
@@ -157,7 +157,7 @@ function MenuNode({
           <Circle className="h-1.5 w-1.5 shrink-0 fill-current opacity-60" />
         )}
         <span className="flex-1 truncate">{item.name}</span>
-      </Link>
+      </AppLink>
     )
   }
 

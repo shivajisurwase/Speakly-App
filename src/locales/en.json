@@ -1,7 +1,7 @@
 {
   "Common": {
     "appName": "Speakly",
-    "appDescription": "Learn English through Marathi: 600+ words, daily sentences, grammar, quizzes and interview practice.",
+    "appDescription": "Learn English through Marathi: 600+ words, 2,000 everyday sentences, grammar, quizzes and interview practice.",
     "loading": "Loading...",
     "errorTitle": "Something went wrong",
     "errorDescription": "This page could not be loaded. Please try again.",
@@ -111,6 +111,7 @@
     "saved": "Saved",
     "removed": "Removed from saved",
     "listen": "Listen to {{name}}",
+    "listenMarathi": "Listen in Marathi: {{name}}",
     "markLearned": "Mark as learned",
     "learned": "Learned",
     "markDone": "Mark as complete",
@@ -382,6 +383,10 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System",
+    "voice": "Voice",
+    "marathiVoice": "Marathi voice",
+    "marathiVoiceText": "Shows a speaker button beside Marathi text to hear it.",
+    "marathiVoiceMissing": "This device has no Marathi voice, so the speaker buttons can’t be shown.",
     "level": "Learning level",
     "goal": "Daily goal",
     "goalWords": "{{total}} words",

@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from 'lucide-react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import { useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 
@@ -21,7 +21,7 @@ export function BackButton({ parent, label }: { parent: Route; label: string }) 
   };
 
   return (
-    <Link
+    <AppLink
       href={parent}
       onClick={onClick}
       aria-label={label}
@@ -29,6 +29,6 @@ export function BackButton({ parent, label }: { parent: Route; label: string }) 
       className="-mr-1 grid size-10 shrink-0 place-items-center rounded-sm border bg-card text-ink-secondary transition-colors hover:bg-accent hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
     >
       <ArrowLeft size={18} aria-hidden />
-    </Link>
+    </AppLink>
   );
 }

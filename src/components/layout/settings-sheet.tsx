@@ -4,14 +4,13 @@ import { Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectIsDevMode, setDevMode } from '@/store/slices/app-settings-slice';
+import { useSettings } from '@/store/settings-store';
 import { ThemeToggle } from './theme-toggle';
 
 export function SettingsSheet() {
   const { t } = useTranslation('Layout');
-  const dispatch = useAppDispatch();
-  const isDevMode = useAppSelector(selectIsDevMode);
+  const isDevMode = useSettings((state) => state.isDevMode);
+  const setIsDevMode = useSettings((state) => state.setIsDevMode);
 
   return (
     <Sheet>
@@ -35,7 +34,7 @@ export function SettingsSheet() {
 
         <div className="flex items-center justify-between gap-1.5 rounded-sm border p-3 mt-2 h-11">
           <span id="developer-mode-label" className="text-xs text-muted-foreground font-semibold">{t("developerMode")}</span>
-          <Switch aria-labelledby="developer-mode-label" checked={isDevMode} onCheckedChange={(checked) => dispatch(setDevMode(checked))} color="primary" className="shrink-0" />
+          <Switch aria-labelledby="developer-mode-label" checked={isDevMode} onCheckedChange={setIsDevMode} color="primary" className="shrink-0" />
         </div>
       </SheetContent>
     </Sheet>

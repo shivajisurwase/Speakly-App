@@ -1,6 +1,6 @@
 /**
  * Checks the learning data for mistakes TypeScript can't see: duplicates, missing Marathi, wrong answers, small counts.
- * All data: `npm run check:data`. One file: `node scripts/check-data.mjs src/data/vocabulary/office.ts`.
+ * All data: `npm run check:data`. One file: `node scripts/check-data.mjs src/data/words.json`.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
@@ -9,7 +9,12 @@ import { pathToFileURL } from 'node:url';
 const root = resolve(import.meta.dirname, '..');
 const problems = [];
 const bad = (where, message) => problems.push(`${where}: ${message}`);
-const load = async (file) => Object.values(await import(pathToFileURL(resolve(root, file)))).find(Array.isArray) ?? [];
+const load = async (file) =>
+  file.endsWith('.json')
+    ? JSON.parse(readFileSync(resolve(root, file), 'utf8'))
+    : (Object.values(await import(pathToFileURL(resolve(root, file)))).find(Array.isArray) ?? []);
+const { CATEGORIES, SENTENCE_CATEGORIES } = await import(pathToFileURL(resolve(root, 'src/data/categories.ts')));
+const WORD_CATEGORIES = CATEGORIES.flatMap((parent) => parent.subcategories.map(({ id }) => id));
 
 const DEVANAGARI = /[\u0900-\u097F]/;
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
@@ -40,9 +45,9 @@ const question = (where, q) => {
 
 const check = {
   vocabulary(items, file) {
-    const plan = JSON.parse(readFileSync(resolve(root, 'scripts/word-plan.json'), 'utf8'))[basename(file, '.ts')];
+    const plan = JSON.parse(readFileSync(resolve(root, 'scripts/word-plan.json'), 'utf8'));
     const found = new Map(items.map((w) => [w.en, w]));
-    for (const [category, words] of Object.entries(plan ?? {})) {
+    for (const [category, words] of Object.values(plan).flatMap(Object.entries)) {
       for (const word of words.split('|')) {
         const match = [...found.keys()].find((en) => en.toLowerCase() === word.toLowerCase());
         if (!match) bad(file, `missing "${word}" (${category})`);
@@ -58,6 +63,7 @@ const check = {
       english(`${at}.definition`, w.definition);
       english(`${at}.usage`, w.usage);
       oneOf(`${at}.level`, w.level, LEVELS);
+      oneOf(`${at}.category`, w.category, WORD_CATEGORIES);
       oneOf(`${at}.pos`, w.pos, ['noun', 'verb', 'adjective', 'adverb', 'phrasal verb', 'idiom', 'phrase']);
       pairs(`${at}.examples`, w.examples, 2);
       for (const key of ['synonyms', 'antonyms', 'related']) if (!Array.isArray(w[key])) bad(at, `${key} must be a list`);
@@ -72,6 +78,7 @@ const check = {
       marathi(`${at}.mr`, s.mr);
       english(`${at}.situation`, s.situation);
       oneOf(`${at}.level`, s.level, LEVELS);
+      oneOf(`${at}.category`, s.category, SENTENCE_CATEGORIES.map(({ id }) => id));
       oneOf(`${at}.tone`, s.tone, ['formal', 'informal', 'neutral']);
       if (!s.alternatives?.length) bad(at, 'needs alternatives');
     }
@@ -120,8 +127,8 @@ const check = {
 
 const list = (dir) => (existsSync(resolve(root, dir)) ? readdirSync(resolve(root, dir)).filter((f) => f !== 'index.ts').map((f) => `${dir}/${f}`) : []);
 const GROUPS = [
-  { kind: 'vocabulary', files: list('src/data/vocabulary'), min: 600 },
-  { kind: 'sentences', files: ['src/data/daily-sentences.ts'], min: 200 },
+  { kind: 'vocabulary', files: ['src/data/words.json'], min: 1600 },
+  { kind: 'sentences', files: ['src/data/sentences.json'], min: 2000 },
   { kind: 'grammar', files: list('src/data/grammar'), min: 50 },
   { kind: 'quizzes', files: ['src/data/quizzes.ts'], min: 100 },
   { kind: 'interview', files: ['src/data/interview-questions.ts'], min: 50 },
@@ -143,6 +150,17 @@ for (const { kind, files, min } of GROUPS) {
   }
   unique(`${kind} ids`, all.map((item) => item.id));
   if (!only && all.length < min) bad(kind, `${all.length} items, needs ${min}`);
+}
+
+if (!only || only.endsWith('common-words.json')) {
+  // Plain "English": "Marathi" pairs. Read as text too, because JSON.parse silently keeps only the last of two equal keys.
+  const file = 'src/data/common-words.json';
+  const text = readFileSync(resolve(root, file), 'utf8');
+  const entries = Object.entries(JSON.parse(text));
+  entries.forEach(([en, mr]) => (english(`common-words ${en}`, en), marathi(`common-words ${en}`, mr)));
+  unique('common-words', [...text.matchAll(/^\s*"([^"]+)":/gm)].map(([, en]) => en));
+  if (entries.length < 2000) bad(file, `${entries.length} words, needs 2000`);
+  console.log(`${file}: ${entries.length}`);
 }
 
 problems.slice(0, 60).forEach((problem) => console.log(`✗ ${problem}`));

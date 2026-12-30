@@ -25,8 +25,9 @@ Edit the files in `src/data`, then run `npm run check:data`. Lists, search, quiz
 
 | File | Contents |
 | --- | --- |
-| `vocabulary/*.ts` | Words, one file per category |
-| `daily-sentences.ts` | Everyday sentences by situation |
+| `words.json` | The dictionary: words with examples, synonyms and usage, one per line |
+| `common-words.json` | 2,000 everyday words as `"English": "Marathi"`. 1,000 of them are also in `words.json`, under Common daily words; the file itself is not used by the app |
+| `sentences.json` | 2,000 everyday sentences by situation, one per line |
 | `grammar/*.ts` | Grammar topics with rules, examples, common mistakes and exercises |
 | `quizzes.ts` | Written quiz questions. Quizzes also use the ones in the grammar topics, and generate more from the words |
 | `interview-questions.ts` | Interview questions with sample answers |
@@ -44,7 +45,8 @@ after release.
 | `src/components/learning` | Shared cards, word page, bookmark and listen buttons |
 | `src/data/index.ts` | The only way into the data; server-only, so the full content is never sent to the browser at once |
 | `src/app/search-index.json`, `src/app/quiz-data.json` | Smaller static files the browser loads for search, saved items and quizzes |
-| `src/store/slices/progress-slice.ts` | Progress, saved items and settings, kept in LocalStorage under `learning-progress` |
+| `src/store/slices/progress-slice.ts` | Progress and saved items (Redux), kept in LocalStorage under `learning-progress` |
+| `src/store/settings-store.ts` | Settings (Zustand): level, daily goal, Marathi voice. LocalStorage key `speakly-settings` |
 | `src/config` | Sidebar and bottom bar entries |
 | `src/locales/en.json` | Interface texts |
 | `src/styles/tokens.css`, `tailwind.config.mjs` | Colours, sizes and type scale |

@@ -3,7 +3,7 @@ import type { Category, Subcategory } from '@/types/learning';
 /** `[id, English name, Marathi name]`, so the lists below stay readable. */
 const list = (...rows: [string, string, string][]): Subcategory[] => rows.map(([id, name, nameMr]) => ({ id, name, nameMr }));
 
-/** Vocabulary. Each id is used in `category` of the words in ./vocabulary. */
+/** Vocabulary. Each id is used in `category` of the words in words.json. */
 export const CATEGORIES: Category[] = [
   {
     id: 'daily-life',
@@ -127,7 +127,17 @@ export const SENTENCE_CATEGORIES = list(
   ['making-requests', 'Requesting something', 'विनंती करणे'],
   ['agreeing-disagreeing', 'Agreeing and disagreeing', 'सहमती आणि असहमती'],
   ['expressing-feelings', 'Expressing feelings', 'भावना व्यक्त करणे'],
-  ['professional-communication', 'Professional communication', 'व्यावसायिक संवाद']
+  ['professional-communication', 'Professional communication', 'व्यावसायिक संवाद'],
+  ['greetings-politeness', 'Greetings and politeness', 'अभिवादन आणि सौजन्य'],
+  ['home-housework', 'Home and housework', 'घर आणि घरकाम'],
+  ['food-restaurant', 'Food and restaurant', 'जेवण आणि हॉटेल'],
+  ['time-weather', 'Time and weather', 'वेळ आणि हवामान'],
+  ['health-doctor', 'Health and doctor', 'आरोग्य आणि डॉक्टर'],
+  ['bank-money', 'Bank and money', 'बँक आणि पैसे'],
+  ['school-education', 'School and education', 'शाळा आणि शिक्षण'],
+  ['directions-transport', 'Directions and transport', 'रस्ता आणि वाहतूक'],
+  ['emergency-help', 'Emergency and help', 'आपत्कालीन मदत'],
+  ['hobbies-entertainment', 'Hobbies and entertainment', 'छंद आणि मनोरंजन']
 );
 
 export const INTERVIEW_CATEGORIES = list(

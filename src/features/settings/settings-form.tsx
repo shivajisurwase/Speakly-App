@@ -1,16 +1,20 @@
 'use client';
 
-import { Trash2 } from 'lucide-react';
+import { Trash2, Volume2 } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Panel, Section } from '@/components/learning/bits';
 import { Chips } from '@/components/learning/filters';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { LevelPicker } from '@/features/learning/lesson-path';
 import { useConfirm } from '@/hooks/use-confirm';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { DAILY_GOALS, dailyGoalChanged, progressReset, selectDailyGoal, selectIsReady } from '@/store/slices/progress-slice';
+import { canSpeak, onVoicesChange } from '@/lib/speak';
+import { useAppDispatch } from '@/store/hooks';
+import { DAILY_GOALS, useSettings } from '@/store/settings-store';
+import { progressReset } from '@/store/slices/progress-slice';
 
 const THEMES = ['light', 'dark', 'system'] as const;
 
@@ -19,8 +23,12 @@ export function SettingsForm() {
   const { t: tCommon } = useTranslation('Common');
   const { theme, setTheme } = useTheme();
   const dispatch = useAppDispatch();
-  const isReady = useAppSelector(selectIsReady);
-  const goal = useAppSelector(selectDailyGoal);
+  const isReady = useSettings((state) => state.isReady);
+  const goal = useSettings((state) => state.dailyGoal);
+  const setDailyGoal = useSettings((state) => state.setDailyGoal);
+  const hasMarathiVoice = useSettings((state) => state.hasMarathiVoice);
+  const setHasMarathiVoice = useSettings((state) => state.setHasMarathiVoice);
+  const canSpeakMarathi = useSyncExternalStore(onVoicesChange, () => canSpeak('mr'), () => true);
   const { confirm, ConfirmationDialog } = useConfirm();
 
   const reset = async () => {
@@ -36,6 +44,25 @@ export function SettingsForm() {
         {/* The server doesn't know the theme, so none is marked until the settings are read. */}
         <Chips label={t('theme')} options={THEMES.map((value) => ({ value: value as string, label: t(value) }))} value={(isReady && theme) || ''} onChange={setTheme} />
       </Section>
+      <Section title={t('voice')}>
+        <Panel>
+          <label className="flex cursor-pointer items-center gap-3">
+            <Volume2 size={20} className="shrink-0 text-brand-teal-text" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block text-label-lg text-ink">{t('marathiVoice')}</span>
+              <span id="marathi-voice-text" className="block text-body-sm text-ink-secondary">
+                {t(canSpeakMarathi ? 'marathiVoiceText' : 'marathiVoiceMissing')}
+              </span>
+            </span>
+            <Switch
+              aria-label={t('marathiVoice')}
+              aria-describedby="marathi-voice-text"
+              checked={hasMarathiVoice}
+              onCheckedChange={setHasMarathiVoice}
+            />
+          </label>
+        </Panel>
+      </Section>
       <Section title={t('level')}>
         <LevelPicker />
       </Section>
@@ -44,7 +71,7 @@ export function SettingsForm() {
           label={t('goal')}
           options={DAILY_GOALS.map((value) => ({ value: String(value), label: t('goalWords', { total: value }) }))}
           value={String(goal)}
-          onChange={(value) => dispatch(dailyGoalChanged(Number(value)))}
+          onChange={(value) => setDailyGoal(Number(value))}
         />
       </Section>
       <Section title={t('reset')}>

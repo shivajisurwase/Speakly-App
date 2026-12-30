@@ -1,12 +1,14 @@
 'use client';
 
 import { GraduationCap } from 'lucide-react';
+import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CARD_GRID, Meter, Section } from '@/components/learning/bits';
 import { RowCard } from '@/components/learning/cards';
 import { cn } from '@/lib/utils';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { levelChanged, selectCompletedLessons, selectLevel } from '@/store/slices/progress-slice';
+import { useAppSelector } from '@/store/hooks';
+import { useSettings } from '@/store/settings-store';
+import { selectCompletedLessons } from '@/store/slices/progress-slice';
 import type { Level } from '@/types/learning';
 import { lessonKey, type LessonSummary } from './lesson-summary';
 
@@ -15,8 +17,8 @@ const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 export function LevelPicker() {
   const { t } = useTranslation('Learn');
   const { t: tShared } = useTranslation('Shared');
-  const dispatch = useAppDispatch();
-  const level = useAppSelector(selectLevel);
+  const level = useSettings((state) => state.level);
+  const setLevel = useSettings((state) => state.setLevel);
 
   return (
     <div role="radiogroup" aria-label={t('yourLevel')} className="grid gap-2 sm:grid-cols-3 sm:gap-3">
@@ -28,7 +30,7 @@ export function LevelPicker() {
             value === level ? 'border-primary bg-accent' : 'hover:border-primary/40'
           )}
         >
-          <input type="radio" name="level" value={value} checked={value === level} onChange={() => dispatch(levelChanged(value))} className="size-4 shrink-0 accent-[var(--selected)]" />
+          <input type="radio" name="level" value={value} checked={value === level} onChange={() => setLevel(value)} className="size-4 shrink-0 accent-[var(--selected)]" />
           <span className="min-w-0">
             <span className="block text-label-lg text-ink">
               {tShared(`level.${value}`)} <span lang="mr" className="text-body-sm font-normal text-ink-muted">{tShared(`levelMr.${value}`)}</span>
@@ -44,7 +46,8 @@ export function LevelPicker() {
 /** The level picker and the lessons of the chosen level. */
 export function LessonPath({ lessons }: { lessons: LessonSummary[] }) {
   const { t } = useTranslation('Learn');
-  const level = useAppSelector(selectLevel);
+  // The chosen level is marked at once; its lessons follow without holding up the page.
+  const level = useDeferredValue(useSettings((state) => state.level));
   const completed = useAppSelector(selectCompletedLessons);
   const current = lessons.filter((lesson) => lesson.level === level);
   const done = current.filter((lesson) => completed.includes(lessonKey(lesson.id))).length;

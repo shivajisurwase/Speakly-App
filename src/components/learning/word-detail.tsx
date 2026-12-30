@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import type { ReactNode } from 'react';
 import { findWord } from '@/data';
 import { getT } from '@/lib/i18n/server';
@@ -9,6 +9,7 @@ import { LearnedButton } from './done-buttons';
 import { Examples } from './examples';
 import { LevelBadge } from './level-badge';
 import { SpeakButton } from './speak-button';
+import { SpokenMr } from './spoken-mr';
 
 /** Words as chips; the ones in the dictionary are links. */
 function WordChips({ items }: { items: string[] }) {
@@ -20,9 +21,9 @@ function WordChips({ items }: { items: string[] }) {
         return (
           <li key={text}>
             {word ? (
-              <Link href={`/dictionary/${word.id}`} className={`${chip} text-brand-teal-text hover:border-primary/40 hover:bg-accent`}>
+              <AppLink href={`/dictionary/${word.id}`} className={`${chip} text-brand-teal-text hover:border-primary/40 hover:bg-accent`}>
                 {text}
-              </Link>
+              </AppLink>
             ) : (
               <span className={`${chip} text-ink-secondary`}>{text}</span>
             )}
@@ -64,9 +65,7 @@ export async function WordDetail({ word }: { word: Word }) {
         </div>
         <div>
           <p className="text-label text-ink-muted">{t('meaning')}</p>
-          <Mr as="p" className="text-heading-2 text-brand-teal-text">
-            {word.mr}
-          </Mr>
+          <SpokenMr className="text-heading-2 text-brand-teal-text">{word.mr}</SpokenMr>
         </div>
         <LearnedButton wordId={word.id} />
       </Panel>
@@ -76,9 +75,7 @@ export async function WordDetail({ word }: { word: Word }) {
           <p className="text-body text-ink">{word.definition}</p>
         </Block>
         <Block title={t('explanation')}>
-          <Mr as="p" className="text-body text-ink">
-            {word.explanationMr}
-          </Mr>
+          <SpokenMr className="text-body text-ink">{word.explanationMr}</SpokenMr>
         </Block>
       </div>
       <div className="grid gap-4 xl:grid-cols-2">

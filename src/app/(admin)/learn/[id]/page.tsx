@@ -12,6 +12,7 @@ import { grammarSummary, sentenceSummary, wordSummary } from '@/data/summaries';
 import { lessonKey } from '@/features/learning/lesson-summary';
 import { getT } from '@/lib/i18n/server';
 
+const WORDS_PER_LESSON = 11;
 const SENTENCES_PER_LESSON = 6;
 
 export const generateStaticParams = () => LESSONS.map(({ id }) => ({ id }));
@@ -37,7 +38,7 @@ export default async function LessonPage({ params }: PageProps<'/learn/[id]'>) {
       <LevelBadge level={lesson.level} />
       <Section title={t('words')}>
         <div className={CARD_GRID}>
-          {wordsIn(lesson.wordCategory).map((word) => (
+          {wordsIn(lesson.wordCategory).slice(0, WORDS_PER_LESSON).map((word) => (
             <WordCard key={word.id} word={wordSummary(word)} />
           ))}
         </div>

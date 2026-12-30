@@ -7,6 +7,7 @@ import { Examples } from '@/components/learning/examples';
 import { LearningPage } from '@/components/learning/learning-page';
 import { LevelBadge } from '@/components/learning/level-badge';
 import { PreviousNext } from '@/components/learning/previous-next';
+import { SpokenMr } from '@/components/learning/spoken-mr';
 import { getGrammarTopic, grammarTopics, neighbours } from '@/data';
 import { Exercises } from '@/features/learning/exercises';
 import { getT } from '@/lib/i18n/server';
@@ -41,9 +42,9 @@ export default async function GrammarTopicPage({ params }: PageProps<'/grammar/[
         <Section title={t('explanation')}>
           <Panel className="space-y-3">
             <p className="text-body text-ink">{topic.explanation}</p>
-            <Mr as="p" className="border-t pt-3 text-body text-ink-secondary">
-              {topic.explanationMr}
-            </Mr>
+            <div className="border-t pt-3">
+              <SpokenMr className="text-body text-ink-secondary">{topic.explanationMr}</SpokenMr>
+            </div>
           </Panel>
         </Section>
         <Section title={t('structure')}>

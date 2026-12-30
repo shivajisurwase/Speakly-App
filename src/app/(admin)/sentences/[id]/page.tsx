@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CARD_GRID, COLUMNS, Mr, Panel, Section } from '@/components/learning/bits';
+import { CARD_GRID, COLUMNS, Panel, Section } from '@/components/learning/bits';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { SentenceCard } from '@/components/learning/cards';
 import { LearningPage } from '@/components/learning/learning-page';
 import { LevelBadge, TAG_CLASS } from '@/components/learning/level-badge';
 import { PreviousNext } from '@/components/learning/previous-next';
+import { SpokenMr } from '@/components/learning/spoken-mr';
 import { SpeakButton } from '@/components/learning/speak-button';
 import { getSentence, getSentenceCategory, neighbours, sentences } from '@/data';
 import { sentenceSummary } from '@/data/summaries';
@@ -37,9 +38,7 @@ export default async function SentencePage({ params }: PageProps<'/sentences/[id
             <BookmarkButton kind="sentence" id={sentence.id} name={sentence.en} />
           </div>
         </div>
-        <Mr as="p" className="text-heading-3 text-brand-teal-text">
-          {sentence.mr}
-        </Mr>
+        <SpokenMr className="text-heading-3 text-brand-teal-text">{sentence.mr}</SpokenMr>
         <p className="flex flex-wrap items-center gap-2 text-caption text-ink-muted">
           <span className={`${TAG_CLASS} bg-surface-sunken text-ink-secondary`}>{tShared(`tone.${sentence.tone}`)}</span>
           <LevelBadge level={sentence.level} />

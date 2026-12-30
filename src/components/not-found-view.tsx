@@ -1,5 +1,5 @@
 import { LayoutDashboard, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { AppLink } from "@/components/common/AppLink";
 import { BackButton } from "@/components/back-button";
 import { buttonVariants } from "@/components/ui/button";
 import { enter } from "@/lib/animate";
@@ -111,10 +111,10 @@ export async function NotFoundView() {
 
       <div className={`mt-6 flex flex-wrap items-center justify-center gap-3 ${actions.className}`} style={actions.style}>
         <BackButton />
-        <Link href="/dashboard" className={buttonVariants()}>
+        <AppLink href="/dashboard" className={buttonVariants()}>
           <LayoutDashboard size={15} />
           {t("goToDashboard")}
-        </Link>
+        </AppLink>
       </div>
     </div>
   );

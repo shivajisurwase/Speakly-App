@@ -2,7 +2,7 @@
 
 import { ChevronRight, CircleCheck, type LucideIcon } from 'lucide-react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -15,14 +15,14 @@ import { LevelBadge, TAG_CLASS } from './level-badge';
 import { SpeakButton } from './speak-button';
 
 const CARD =
-  'group relative flex min-w-0 rounded-md border bg-card shadow-sm transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40';
+  'group relative flex min-w-0 rounded-md border bg-card shadow-sm transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-within:border-primary/40 has-[[data-pending]]:border-primary has-[[data-pending]]:bg-accent';
 
 /** The whole card opens the link; buttons on it sit above (z-10 in ICON_BUTTON). */
 function CardLink<T extends string>({ href, children, className }: { href: Route<T>; children: ReactNode; className?: string }) {
   return (
-    <Link href={href} className={cn('rounded-xs outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:shadow-focus', className)}>
+    <AppLink href={href} className={cn('rounded-xs outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:shadow-focus', className)}>
       {children}
-    </Link>
+    </AppLink>
   );
 }
 

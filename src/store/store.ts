@@ -1,10 +1,8 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import appSettingsReducer from './slices/app-settings-slice';
 import progressReducer from './slices/progress-slice';
 
 /** Add each new slice's reducer here. */
 const rootReducer = combineReducers({
-  appSettings: appSettingsReducer,
   progress: progressReducer,
 });
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { Search, SearchX, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { memo, useState, useTransition, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -62,11 +62,17 @@ const PAGE_SIZE = 30;
 
 type CardListProps<T> = { items: T[]; countLabel?: string; render: (item: T) => ReactNode; onReset?: () => void };
 
-/** A grid that adds more cards on request, so long lists open fast. Give it a new `key` when the filters change. */
-export function CardList<T extends { id: string }>({ items, countLabel, render, onReset }: CardListProps<T>) {
+/**
+ * A grid that adds more cards on request, so long lists open fast. Give it a new `key` when the filters change.
+ * Memoised: with the same props, typing in the field above doesn't draw the cards again.
+ */
+export const CardList = memo(CardGrid) as typeof CardGrid;
+
+function CardGrid<T extends { id: string }>({ items, countLabel, render, onReset }: CardListProps<T>) {
   const { t } = useTranslation('Common');
   const { t: tShared } = useTranslation('Shared');
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [isAdding, startAdding] = useTransition();
   const left = items.length - shown;
 
   if (items.length === 0) {
@@ -95,7 +101,7 @@ export function CardList<T extends { id: string }>({ items, countLabel, render, 
         ))}
       </ul>
       {left > 0 && (
-        <Button variant="outline" className="w-full" onClick={() => setShown((count) => count + PAGE_SIZE)}>
+        <Button variant="outline" className="w-full" aria-busy={isAdding} onClick={() => startAdding(() => setShown((count) => count + PAGE_SIZE))}>
           {t('showMore', { total: left })}
         </Button>
       )}

@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import { createElement, type ReactNode } from 'react';
 import { getMenuIcon } from '@/config/menu-icons';
 import { getT } from '@/lib/i18n/server';
@@ -54,9 +54,9 @@ export async function LearningPage({ section, title, titleMr, description, paren
                   {crumbs.map(({ href, label }, i) => (
                     // Phones show Home and the section only, so the names fit.
                     <li key={href} className={cn('flex shrink-0 items-center gap-1', i > 1 && 'max-sm:hidden')}>
-                      <Link href={href} className="rounded-xs py-0.5 hover:text-brand-teal-text hover:underline">
+                      <AppLink href={href} className="rounded-xs py-0.5 hover:text-brand-teal-text hover:underline">
                         {label}
-                      </Link>
+                      </AppLink>
                       <ChevronRight size={12} className="shrink-0 text-ink-muted" aria-hidden />
                     </li>
                   ))}

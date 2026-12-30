@@ -1,21 +1,23 @@
 'use client';
 
 import { Bookmark, BookOpen, ChevronRight, CircleCheck, Flame, GraduationCap, Library, Target, Trophy } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Meter, Mr, Panel, Section } from '@/components/learning/bits';
 import { BookmarkButton } from '@/components/learning/bookmark-button';
 import { ProgressCard } from '@/components/learning/cards';
 import { SpeakButton } from '@/components/learning/speak-button';
+import { SpokenMr } from '@/components/learning/spoken-mr';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lessonKey, type LessonSummary } from '@/features/learning/lesson-summary';
 import { QuizSession } from '@/features/quiz/quiz-session';
 import { useAppSelector } from '@/store/hooks';
+import { useSettings } from '@/store/settings-store';
 import {
-  countStreak, dayKey, selectActivity, selectAverageScore, selectCompletedLessons, selectDailyGoal, selectIsReady, selectLearnedWords,
-  selectLevel, selectRecentWords, selectSaved,
+  countStreak, dayKey, selectActivity, selectAverageScore, selectCompletedLessons, selectIsReady, selectLearnedWords,
+  selectRecentWords, selectSaved,
 } from '@/store/slices/progress-slice';
 import type { SentenceSummary, WordSummary } from '@/types/summaries';
 
@@ -46,7 +48,7 @@ export function Dashboard({ totalWords, totalLessons, lessons, dailyWords, daily
   const saved = useAppSelector(selectSaved);
   const averageScore = useAppSelector(selectAverageScore);
   const activity = useAppSelector(selectActivity);
-  const goal = useAppSelector(selectDailyGoal);
+  const goal = useSettings((state) => state.dailyGoal);
 
   if (!isReady) return <DashboardSkeleton />;
 
@@ -84,11 +86,11 @@ export function Dashboard({ totalWords, totalLessons, lessons, dailyWords, daily
         <SentenceOfDay sentence={ofToday(dailySentences)} />
       </div>
 
-      <Section title={t('quiz')} action={<Link href="/quiz" className={LINK}>{t('allQuizzes')}</Link>}>
+      <Section title={t('quiz')} action={<AppLink href="/quiz" className={LINK}>{t('allQuizzes')}</AppLink>}>
         <QuizSession type="mixed" />
       </Section>
 
-      <Section title={t('overall')} action={<Link href="/progress" className={LINK}>{t('seeAll')}</Link>}>
+      <Section title={t('overall')} action={<AppLink href="/progress" className={LINK}>{t('seeAll')}</AppLink>}>
         <Panel className="space-y-2">
           <p className="flex items-baseline justify-between text-body-sm text-ink-secondary">
             {t('overallText', { done: overall, total: overallTotal })}
@@ -113,7 +115,7 @@ export function Dashboard({ totalWords, totalLessons, lessons, dailyWords, daily
 function NextLesson({ lessons, completed }: { lessons: LessonSummary[]; completed: string[] }) {
   const { t } = useTranslation('Home');
   const { t: tShared } = useTranslation('Shared');
-  const level = useAppSelector(selectLevel);
+  const level = useSettings((state) => state.level);
   const next = lessons.find((lesson) => lesson.level === level && !completed.includes(lessonKey(lesson.id)));
 
   return (
@@ -126,13 +128,13 @@ function NextLesson({ lessons, completed }: { lessons: LessonSummary[]; complete
         <p className="text-heading-3">{next ? next.title : t('allLessonsDone')}</p>
         {next && <Mr as="p" className="text-body-sm">{next.titleMr}</Mr>}
       </div>
-      <Link
+      <AppLink
         href={next ? `/learn/${next.id}` : '/learn'}
         className="inline-flex h-control-md w-full items-center justify-center gap-1 rounded-sm bg-card px-5 text-label text-ink transition-opacity hover:opacity-90 focus-visible:shadow-focus focus-visible:outline-none sm:w-auto"
       >
         {t(next ? 'startLesson' : 'chooseLevel')}
         <ChevronRight size={18} aria-hidden />
-      </Link>
+      </AppLink>
     </section>
   );
 }
@@ -161,10 +163,10 @@ function WordOfDay({ word }: { word: DailyWord }) {
         </>
       }
     >
-      <Link href={`/dictionary/${word.id}`} className="text-heading-2 text-ink hover:text-brand-teal-text">
+      <AppLink href={`/dictionary/${word.id}`} className="text-heading-2 text-ink hover:text-brand-teal-text">
         {word.en}
-      </Link>
-      <Mr as="p" className="text-body-lg text-brand-teal-text">{word.mr}</Mr>
+      </AppLink>
+      <SpokenMr className="text-body-lg text-brand-teal-text">{word.mr}</SpokenMr>
       <p className="text-body-sm text-ink-secondary">{word.example.en}</p>
       <Mr as="p" className="text-body-sm text-ink-muted">{word.example.mr}</Mr>
     </DailyPanel>
@@ -183,10 +185,10 @@ function SentenceOfDay({ sentence }: { sentence: SentenceSummary }) {
         </>
       }
     >
-      <Link href={`/sentences/${sentence.id}`} className="block text-heading-3 text-ink hover:text-brand-teal-text">
+      <AppLink href={`/sentences/${sentence.id}`} className="block text-heading-3 text-ink hover:text-brand-teal-text">
         {sentence.en}
-      </Link>
-      <Mr as="p" className="text-body-lg text-brand-teal-text">{sentence.mr}</Mr>
+      </AppLink>
+      <SpokenMr className="text-body-lg text-brand-teal-text">{sentence.mr}</SpokenMr>
       <p className="text-body-sm text-ink-secondary">{sentence.situation}</p>
     </DailyPanel>
   );
@@ -201,19 +203,19 @@ function RecentWords() {
       {recent.length === 0 ? (
         <Panel className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-body-sm text-ink-secondary">{t('recentEmpty')}</p>
-          <Link href="/dictionary" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <AppLink href="/dictionary" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
             <BookOpen aria-hidden />
             {t('browse')}
-          </Link>
+          </AppLink>
         </Panel>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {recent.map((word) => (
             <li key={word.id} className="min-w-0">
-              <Link href={`/dictionary/${word.id}`} className="block rounded-md border bg-card p-3 shadow-sm transition-colors hover:border-primary/40 focus-visible:shadow-focus focus-visible:outline-none">
+              <AppLink href={`/dictionary/${word.id}`} className="block rounded-md border bg-card p-3 shadow-sm transition-colors hover:border-primary/40 focus-visible:shadow-focus focus-visible:outline-none">
                 <span className="block truncate text-label text-ink">{word.en}</span>
                 <Mr className="block truncate text-body-sm text-ink-secondary">{word.mr}</Mr>
-              </Link>
+              </AppLink>
             </li>
           ))}
         </ul>

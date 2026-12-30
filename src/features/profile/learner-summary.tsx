@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/learning/bits';
 import { ProgressCard } from '@/components/learning/cards';
 import { useAppSelector } from '@/store/hooks';
-import { countStreak, selectActivity, selectAverageScore, selectCompletedLessons, selectLearnedWords, selectLevel } from '@/store/slices/progress-slice';
+import { useSettings } from '@/store/settings-store';
+import { countStreak, selectActivity, selectAverageScore, selectCompletedLessons, selectLearnedWords } from '@/store/slices/progress-slice';
 
 export function LearnerSummary() {
   const { t } = useTranslation('Profile');
   const { t: tHome } = useTranslation('Home');
   const { t: tShared } = useTranslation('Shared');
-  const level = useAppSelector(selectLevel);
+  const level = useSettings((state) => state.level);
   const learned = useAppSelector(selectLearnedWords).length;
   const completed = useAppSelector(selectCompletedLessons).length;
   const activity = useAppSelector(selectActivity);

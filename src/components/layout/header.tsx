@@ -1,5 +1,5 @@
 import { Bookmark, Settings } from 'lucide-react';
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import { AppLogo } from '@/components/branding/AppLogo';
 import { SearchBar } from '@/features/search/search-bar';
 import { getT } from '@/lib/i18n/server';
@@ -16,21 +16,21 @@ export async function Header() {
   return (
     <header className="h-14 shrink-0 border-b bg-background px-3 sm:px-4">
       <div className="flex h-full items-center gap-3">
-        <Link href="/dashboard" aria-label={t('goToDashboard')} className="shrink-0 rounded-sm md:hidden">
+        <AppLink href="/dashboard" aria-label={t('goToDashboard')} className="shrink-0 rounded-sm md:hidden">
           <AppLogo />
-        </Link>
+        </AppLink>
         <div className="min-w-0 flex-1">
           <SearchBar />
         </div>
         <div className="flex items-center gap-1">
-          <Link href="/saved" aria-label={tLayout('openSaved')} className={ICON_LINK}>
+          <AppLink href="/saved" aria-label={tLayout('openSaved')} className={ICON_LINK}>
             <Bookmark size={20} aria-hidden />
-          </Link>
+          </AppLink>
           <ThemeToggle />
           {/* Phones: these two are on the Profile page, in the bottom bar. */}
-          <Link href="/settings" aria-label={tLayout('openSettings')} className={ICON_LINK}>
+          <AppLink href="/settings" aria-label={tLayout('openSettings')} className={ICON_LINK}>
             <Settings size={20} aria-hidden />
-          </Link>
+          </AppLink>
         </div>
       </div>
     </header>

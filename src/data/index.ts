@@ -1,32 +1,20 @@
 import 'server-only';
 import { CATEGORIES, INTERVIEW_CATEGORIES, SENTENCE_CATEGORIES } from './categories';
-import { dailySentences } from './daily-sentences';
 import { sentenceGrammar } from './grammar/sentences';
 import { tenseGrammar } from './grammar/tenses';
 import { usageGrammar } from './grammar/verbs-and-usage';
 import { wordGrammar } from './grammar/words-and-phrases';
 import { interviewQuestions } from './interview-questions';
 import { LESSONS } from './lessons';
-import { advancedWords } from './vocabulary/advanced';
-import { dailyLifeWords } from './vocabulary/daily-life';
-import { familyHomeWords } from './vocabulary/family-home';
-import { friendsSocialWords } from './vocabulary/friends-social';
-import { interviewWords } from './vocabulary/interview';
-import { officeWords } from './vocabulary/office';
-import { technicalWords } from './vocabulary/technical';
+import sentenceList from './sentences.json';
+import wordList from './words.json';
+import type { Sentence, Word } from '@/types/learning';
 
 // The only way into the datasets. 'server-only' keeps them out of the browser bundle: pages send just what they show.
 
-export const words = [
-  ...dailyLifeWords,
-  ...familyHomeWords,
-  ...friendsSocialWords,
-  ...officeWords,
-  ...interviewWords,
-  ...technicalWords,
-  ...advancedWords,
-];
-export const sentences = dailySentences;
+// TypeScript reads a JSON level as any text; `npm run check:data` makes sure each is one of the allowed values.
+export const words = wordList as Word[];
+export const sentences = sentenceList as Sentence[];
 export const grammarTopics = [...wordGrammar, ...usageGrammar, ...tenseGrammar, ...sentenceGrammar];
 export { interviewQuestions };
 export { quizQuestions } from './quizzes';

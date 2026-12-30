@@ -101,6 +101,13 @@
 
 /* Field cards fade and rise in one after another; --i is the card's position (capped so long lists don't lag).
    `backwards` only holds the start frame during the delay, so hover transforms still work afterwards. */
+/* Never reaches the end by itself: the page replaces it. */
+@keyframes navigation-bar {
+  from { transform: scaleX(0.15); }
+  to { transform: scaleX(0.95); }
+}
+.navigation-bar { animation: navigation-bar 6s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+
 @keyframes field-card-in {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: none; }

@@ -3,8 +3,7 @@
 import { Bug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useAppSelector } from '@/store/hooks';
-import { selectIsDevMode } from '@/store/slices/app-settings-slice';
+import { useSettings } from '@/store/settings-store';
 import type { AuthUser } from '@/types/auth';
 
 const BUTTON_CLASS =
@@ -13,7 +12,7 @@ const BUTTON_CLASS =
 /** Shown while Developer Mode is on (Settings). */
 export function DevTools({ user }: { user: AuthUser }) {
   const { t } = useTranslation('Layout');
-  const isDevMode = useAppSelector(selectIsDevMode);
+  const isDevMode = useSettings((state) => state.isDevMode);
 
   if (!isDevMode) return null;
 

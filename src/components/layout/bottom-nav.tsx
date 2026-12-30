@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { AppLink } from '@/components/common/AppLink';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { MOBILE_MENUS } from '@/config/mobile-menus';
@@ -21,11 +21,11 @@ export function BottomNav() {
           const active = [href, ...also].some((path) => pathname === path || pathname.startsWith(`${path}/`));
           return (
             <li key={key}>
-              <Link
+              <AppLink
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-16 flex-col items-center justify-center gap-0.5 text-caption transition-colors',
+                  'flex min-h-16 flex-col items-center justify-center gap-0.5 text-caption transition-colors has-[[data-pending]]:text-primary',
                   active ? 'text-primary' : 'text-ink-secondary'
                 )}
               >
@@ -38,7 +38,7 @@ export function BottomNav() {
                   <Icon size={21} aria-hidden />
                 </span>
                 {t(`tabs.${key}`)}
-              </Link>
+              </AppLink>
             </li>
           );
         })}

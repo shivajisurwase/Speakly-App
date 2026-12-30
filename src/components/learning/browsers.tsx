@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { normalise } from '@/features/search/search';
+import { useDebouncedText } from '@/hooks/use-debounced-text';
 import type { Level, Subcategory, Tone } from '@/types/learning';
 import type { GrammarSummary, InterviewSummary, SentenceSummary, WordSummary } from '@/types/summaries';
 import { GrammarCard, InterviewCard, SentenceCard, WordCard } from './cards';
@@ -12,34 +13,72 @@ import { CardList, Chips, ListFilter } from './filters';
 
 const LEVELS: Level[] = ['beginner', 'intermediate', 'advanced'];
 const TONES: Tone[] = ['formal', 'informal', 'neutral'];
-type All<T extends string> = T | 'all';
+const ALL = 'all';
+
+// Outside the components, so the lists see the same function each time and skip renders that change nothing.
+const wordTexts = (word: WordSummary) => [word.en, word.mr];
+const wordFilters = (word: WordSummary) => [word.level];
+const renderWord = (word: WordSummary) => <WordCard word={word} />;
+const sentenceTexts = (sentence: SentenceSummary) => [sentence.en, sentence.mr];
+const sentenceFilters = (sentence: SentenceSummary) => [sentence.category, sentence.tone];
+const renderSentence = (sentence: SentenceSummary) => <SentenceCard sentence={sentence} />;
+const topicTexts = (topic: GrammarSummary) => [topic.title, topic.titleMr];
+const topicFilters = (topic: GrammarSummary) => [topic.level];
+const renderTopic = (topic: GrammarSummary) => <GrammarCard topic={topic} />;
+const questionTexts = (item: InterviewSummary) => [item.question, item.questionMr];
+const questionFilters = (item: InterviewSummary) => [item.category];
+const renderQuestion = (item: InterviewSummary) => <InterviewCard item={item} />;
 
 function useLevelOptions() {
   const { t } = useTranslation('Shared');
   const { t: tCommon } = useTranslation('Common');
-  return [{ value: 'all' as const, label: tCommon('all') }, ...LEVELS.map((level) => ({ value: level, label: t(`level.${level}`) }))];
+  return [{ value: ALL, label: tCommon('all') }, ...LEVELS.map((level) => ({ value: level as string, label: t(`level.${level}`) }))];
 }
 
-const matches = (query: string, ...texts: string[]) => !query || texts.some((text) => normalise(text).includes(query));
+/**
+ * The search field and the chosen filters change at once; the list follows without holding up the page.
+ * `textsOf` gives the texts to search in, `filtersOf` the item's value for each row of filters.
+ */
+function useFilteredList<T extends object>(items: T[], textsOf: (item: T) => string[], filtersOf: (item: T) => string[]) {
+  const { text, settled, setText } = useDebouncedText();
+  const [first, setFirst] = useState(ALL);
+  const [second, setSecond] = useState(ALL);
+  const query = useMemo(() => normalise(settled), [settled]);
+  const shownFirst = useDeferredValue(first);
+  const shownSecond = useDeferredValue(second);
+  // Each text is normalised once, when first searched, instead of on every search.
+  const [texts] = useState(() => new WeakMap<T, string>());
+
+  const found = useMemo(() => {
+    const contains = (item: T) => {
+      let known = texts.get(item);
+      if (known === undefined) texts.set(item, (known = textsOf(item).map(normalise).join('\n')));
+      return known.includes(query);
+    };
+    const chosen = [shownFirst, shownSecond];
+    return items.filter((item) => filtersOf(item).every((value, i) => chosen[i] === ALL || chosen[i] === value) && (!query || contains(item)));
+  }, [items, texts, textsOf, filtersOf, query, shownFirst, shownSecond]);
+
+  const reset = useCallback(() => {
+    setText('');
+    setFirst(ALL);
+    setSecond(ALL);
+  }, [setText]);
+
+  return { text, setText, first, setFirst, second, setSecond, found, reset, listKey: `${query}|${shownFirst}|${shownSecond}` };
+}
 
 export function WordBrowser({ words }: { words: WordSummary[] }) {
   const { t } = useTranslation('Dictionary');
   const { t: tShared } = useTranslation('Shared');
   const levelOptions = useLevelOptions();
-  const [text, setText] = useState('');
-  const [level, setLevel] = useState<All<Level>>('all');
-  const query = normalise(text);
-  const found = words.filter((word) => (level === 'all' || word.level === level) && matches(query, word.en, word.mr));
-  const reset = () => {
-    setText('');
-    setLevel('all');
-  };
+  const list = useFilteredList(words, wordTexts, wordFilters);
 
   return (
     <div className="space-y-4">
-      <ListFilter label={t('find')} value={text} onChange={setText} />
-      <Chips label={tShared('filterLevel')} options={levelOptions} value={level} onChange={setLevel} />
-      <CardList key={`${query}|${level}`} items={found} countLabel={t('count', { total: found.length })} render={(word) => <WordCard word={word} />} onReset={reset} />
+      <ListFilter label={t('find')} value={list.text} onChange={list.setText} />
+      <Chips label={tShared('filterLevel')} options={levelOptions} value={list.first} onChange={list.setFirst} />
+      <CardList key={list.listKey} items={list.found} countLabel={t('count', { total: list.found.length })} render={renderWord} onReset={list.reset} />
     </div>
   );
 }
@@ -48,35 +87,15 @@ export function SentenceBrowser({ sentences, categories }: { sentences: Sentence
   const { t } = useTranslation('Sentences');
   const { t: tShared } = useTranslation('Shared');
   const { t: tCommon } = useTranslation('Common');
-  const [text, setText] = useState('');
-  const [category, setCategory] = useState('all');
-  const [tone, setTone] = useState<All<Tone>>('all');
-  const query = normalise(text);
-  const found = sentences.filter(
-    (sentence) =>
-      (category === 'all' || sentence.category === category) &&
-      (tone === 'all' || sentence.tone === tone) &&
-      matches(query, sentence.en, sentence.mr)
-  );
-  const reset = () => {
-    setText('');
-    setCategory('all');
-    setTone('all');
-  };
-  const all = { value: 'all' as const, label: tCommon('all') };
+  const list = useFilteredList(sentences, sentenceTexts, sentenceFilters);
+  const all = { value: ALL, label: tCommon('all') };
 
   return (
     <div className="space-y-4">
-      <ListFilter label={t('find')} value={text} onChange={setText} />
-      <Chips label={t('title')} options={[all, ...categories.map(({ id, name }) => ({ value: id, label: name }))]} value={category} onChange={setCategory} />
-      <Chips label={t('tone')} options={[all, ...TONES.map((value) => ({ value, label: tShared(`tone.${value}`) }))]} value={tone} onChange={setTone} />
-      <CardList
-        key={`${query}|${category}|${tone}`}
-        items={found}
-        countLabel={t('count', { total: found.length })}
-        render={(sentence) => <SentenceCard sentence={sentence} />}
-        onReset={reset}
-      />
+      <ListFilter label={t('find')} value={list.text} onChange={list.setText} />
+      <Chips label={t('title')} options={[all, ...categories.map(({ id, name }) => ({ value: id, label: name }))]} value={list.first} onChange={list.setFirst} />
+      <Chips label={t('tone')} options={[all, ...TONES.map((value) => ({ value: value as string, label: tShared(`tone.${value}`) }))]} value={list.second} onChange={list.setSecond} />
+      <CardList key={list.listKey} items={list.found} countLabel={t('count', { total: list.found.length })} render={renderSentence} onReset={list.reset} />
     </div>
   );
 }
@@ -85,20 +104,13 @@ export function GrammarBrowser({ topics }: { topics: GrammarSummary[] }) {
   const { t } = useTranslation('Grammar');
   const { t: tShared } = useTranslation('Shared');
   const levelOptions = useLevelOptions();
-  const [text, setText] = useState('');
-  const [level, setLevel] = useState<All<Level>>('all');
-  const query = normalise(text);
-  const found = topics.filter((topic) => (level === 'all' || topic.level === level) && matches(query, topic.title, topic.titleMr));
-  const reset = () => {
-    setText('');
-    setLevel('all');
-  };
+  const list = useFilteredList(topics, topicTexts, topicFilters);
 
   return (
     <div className="space-y-4">
-      <ListFilter label={t('find')} value={text} onChange={setText} />
-      <Chips label={tShared('filterLevel')} options={levelOptions} value={level} onChange={setLevel} />
-      <CardList key={`${query}|${level}`} items={found} countLabel={t('count', { total: found.length })} render={(topic) => <GrammarCard topic={topic} />} onReset={reset} />
+      <ListFilter label={t('find')} value={list.text} onChange={list.setText} />
+      <Chips label={tShared('filterLevel')} options={levelOptions} value={list.first} onChange={list.setFirst} />
+      <CardList key={list.listKey} items={list.found} countLabel={t('count', { total: list.found.length })} render={renderTopic} onReset={list.reset} />
     </div>
   );
 }
@@ -106,25 +118,18 @@ export function GrammarBrowser({ topics }: { topics: GrammarSummary[] }) {
 export function InterviewBrowser({ items, categories }: { items: InterviewSummary[]; categories: Subcategory[] }) {
   const { t } = useTranslation('Interview');
   const { t: tCommon } = useTranslation('Common');
-  const [text, setText] = useState('');
-  const [category, setCategory] = useState('all');
-  const query = normalise(text);
-  const found = items.filter((item) => (category === 'all' || item.category === category) && matches(query, item.question, item.questionMr));
-  const reset = () => {
-    setText('');
-    setCategory('all');
-  };
+  const list = useFilteredList(items, questionTexts, questionFilters);
 
   return (
     <div className="space-y-4">
-      <ListFilter label={t('find')} value={text} onChange={setText} />
+      <ListFilter label={t('find')} value={list.text} onChange={list.setText} />
       <Chips
         label={t('title')}
-        options={[{ value: 'all', label: tCommon('all') }, ...categories.map(({ id, name }) => ({ value: id, label: name }))]}
-        value={category}
-        onChange={setCategory}
+        options={[{ value: ALL, label: tCommon('all') }, ...categories.map(({ id, name }) => ({ value: id, label: name }))]}
+        value={list.first}
+        onChange={list.setFirst}
       />
-      <CardList key={`${query}|${category}`} items={found} countLabel={t('count', { total: found.length })} render={(item) => <InterviewCard item={item} />} onReset={reset} />
+      <CardList key={list.listKey} items={list.found} countLabel={t('count', { total: list.found.length })} render={renderQuestion} onReset={list.reset} />
     </div>
   );
 }
