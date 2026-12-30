@@ -1,0 +1,399 @@
+{
+  "Common": {
+    "appName": "Speakly",
+    "appDescription": "Learn English through Marathi: 600+ words, daily sentences, grammar, quizzes and interview practice.",
+    "loading": "Loading...",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "This page could not be loaded. Please try again.",
+    "retry": "Try again",
+    "comingSoon": "Coming soon",
+    "goBack": "Go back",
+    "breadcrumb": "Breadcrumb",
+    "goToDashboard": "Go to Dashboard",
+    "home": "Home",
+    "loadFailed": "Could not load the data. Check your connection and try again.",
+    "showMore": "Show more ({{total}} left)",
+    "all": "All",
+    "clear": "Clear",
+    "cancel": "Cancel"
+  },
+  "Layout": {
+    "mainMenu": "Main menu",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "version": "Version: {{version}}",
+    "copyright": "Copyright © 2026 Globatech. All rights reserved.",
+    "searchPlaceholder": "Search...",
+    "searchLabel": "Search menus",
+    "searchResults": "Matching menus",
+    "searchCount": "Pages · {{total}}",
+    "searchEmptyTitle": "No menus found",
+    "searchEmptyDescription": "Nothing matches “{{term}}”.",
+    "settings": "Settings",
+    "theme": "Theme",
+    "toggleTheme": "Toggle theme",
+    "developerMode": "Developer Mode",
+    "userDetails": "User store details",
+    "userDetailsTitle": "Signed-in user",
+    "account": "Account",
+    "logout": "Logout",
+    "tabs": {
+      "home": "Home",
+      "dictionary": "Dictionary",
+      "learn": "Learn",
+      "quiz": "Quiz",
+      "profile": "Profile"
+    },
+    "openSettings": "Settings",
+    "openSaved": "Saved items"
+  },
+  "Login": {
+    "metaTitle": "Sign in",
+    "headline": "Every client’s mobile app, run from one place.",
+    "tagline": "Set up, brand and look after all your client apps from a single console.",
+    "console": "Super Admin",
+    "feature": {
+      "clients": {
+        "label": "Clients",
+        "copy": "Every company and its mobile app in one list."
+      },
+      "configuration": {
+        "label": "App setup",
+        "copy": "Branding, menus and settings for each client."
+      },
+      "access": {
+        "label": "Access",
+        "copy": "Decide who can manage which client."
+      }
+    },
+    "title": "Welcome back",
+    "subtitle": "Sign in to Super Admin",
+    "username": "Username",
+    "password": "Password",
+    "usernameRequired": "Username is required",
+    "passwordRequired": "Password is required",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": "Forgot password?",
+    "signIn": "Sign In",
+    "needAccess": "Need access? Contact your administrator.",
+    "invalidCredentials": "Try again with correct credentials",
+    "loginFailed": "Login failed. Please try again.",
+    "sessionExpired": "Your session has expired. Please sign in again."
+  },
+  "Shared": {
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "levelMr": {
+      "beginner": "सुरुवात",
+      "intermediate": "मध्यम",
+      "advanced": "प्रगत"
+    },
+    "tone": {
+      "formal": "Formal",
+      "informal": "Informal",
+      "neutral": "Neutral"
+    },
+    "pos": {
+      "noun": "Noun",
+      "verb": "Verb",
+      "adjective": "Adjective",
+      "adverb": "Adverb",
+      "phrasal verb": "Phrasal verb",
+      "idiom": "Idiom",
+      "phrase": "Phrase"
+    },
+    "save": "Save {{name}}",
+    "unsave": "Remove {{name}} from saved",
+    "saved": "Saved",
+    "removed": "Removed from saved",
+    "listen": "Listen to {{name}}",
+    "markLearned": "Mark as learned",
+    "learned": "Learned",
+    "markDone": "Mark as complete",
+    "done": "Completed",
+    "previous": "Previous",
+    "next": "Next",
+    "wordCount": "{{total}} words",
+    "filterLevel": "Filter by level",
+    "noResultsTitle": "Nothing found",
+    "noResultsText": "Try another word or remove a filter.",
+    "resetFilters": "Clear filters"
+  },
+  "Search": {
+    "open": "Search words, sentences…",
+    "title": "Search words and sentences",
+    "placeholder": "Word or sentence, English or मराठी",
+    "close": "Close search",
+    "clear": "Clear search",
+    "loading": "Loading search…",
+    "recent": "Recent searches",
+    "clearRecent": "Clear all",
+    "forget": "Remove {{term}}",
+    "try": "Try searching for",
+    "suggestions": "Suggestions",
+    "emptyTitle": "No results for “{{term}}”",
+    "emptyText": "Check the spelling, or try the Marathi meaning.",
+    "more": "Show {{total}} more",
+    "results": "{{total}} results",
+    "hint": "↑ ↓ to move · Enter to open · Esc to close",
+    "kind": {
+      "word": "Words",
+      "sentence": "Sentences"
+    }
+  },
+  "Home": {
+    "title": "Dashboard",
+    "greeting": "नमस्कार! Ready to learn?",
+    "subtitle": "A few minutes every day is enough.",
+    "streak": "Day streak",
+    "streakDays_one": "{{count}} day",
+    "streakDays_other": "{{count}} days",
+    "goal": "Today’s goal",
+    "goalText": "{{done}} of {{goal}} words",
+    "goalDone": "Goal reached. शाब्बास!",
+    "goalHint": "Mark words as learned to reach your goal.",
+    "totalWords": "Total words",
+    "learnedWords": "Words learned",
+    "savedWords": "Saved words",
+    "lessonsDone": "Lessons completed",
+    "quizScore": "Average quiz score",
+    "overall": "Learning progress",
+    "overallText": "{{done}} of {{total}} words and lessons",
+    "noScore": "—",
+    "wordOfDay": "Word of the day",
+    "sentenceOfDay": "Sentence of the day",
+    "continue": "Continue learning",
+    "startLesson": "Start lesson",
+    "allLessonsDone": "You finished every lesson at this level.",
+    "chooseLevel": "Choose another level",
+    "recent": "Recently studied",
+    "recentEmpty": "Words you open will appear here.",
+    "browse": "Browse words",
+    "quiz": "Quick quiz",
+    "allQuizzes": "All quizzes",
+    "explore": "Explore",
+    "seeAll": "See all"
+  },
+  "Dictionary": {
+    "title": "Dictionary",
+    "titleMr": "शब्दकोश",
+    "description": "{{total}} words with Marathi meanings and examples.",
+    "find": "Find a word in this list",
+    "count": "{{total}} words",
+    "category": "Category",
+    "allCategories": "All categories",
+    "meaning": "Marathi meaning",
+    "definition": "Meaning in English",
+    "explanation": "मराठी स्पष्टीकरण",
+    "examples": "Examples",
+    "usage": "Common usage",
+    "synonyms": "Synonyms",
+    "antonyms": "Antonyms",
+    "related": "Related words",
+    "none": "No common ones"
+  },
+  "Categories": {
+    "title": "Vocabulary Categories",
+    "titleMr": "शब्दांचे विषय",
+    "description": "Pick a topic and learn the words you need.",
+    "learnedOf": "{{done}} of {{total}} learned"
+  },
+  "Sentences": {
+    "title": "Daily Sentences",
+    "titleMr": "रोजची वाक्ये",
+    "description": "{{total}} sentences you can use today.",
+    "find": "Find a sentence",
+    "situation": "When to use it",
+    "alternatives": "Other ways to say it",
+    "count": "{{total}} sentences",
+    "tone": "Filter by tone",
+    "more": "More from {{name}}"
+  },
+  "Grammar": {
+    "title": "Grammar",
+    "titleMr": "व्याकरण",
+    "description": "{{total}} topics, from the basics to advanced.",
+    "explanation": "Explanation",
+    "explanationMr": "मराठी स्पष्टीकरण",
+    "rules": "Rules",
+    "structure": "Sentence structure",
+    "positive": "Positive examples",
+    "negative": "Negative examples",
+    "questions": "Question examples",
+    "mistakes": "Common mistakes",
+    "wrong": "Wrong",
+    "right": "Right",
+    "exercises": "Practice exercises",
+    "showAnswer": "Show answer",
+    "hideAnswer": "Hide answer",
+    "find": "Find a topic",
+    "count": "{{total}} topics"
+  },
+  "Learn": {
+    "title": "Learn",
+    "titleMr": "शिका",
+    "description": "Step-by-step lessons for your level.",
+    "yourLevel": "Your level",
+    "lessons": "Lessons",
+    "lessonNumber": "Lesson {{number}}",
+    "progress": "{{done}} of {{total}} lessons",
+    "words": "Words in this lesson",
+    "grammar": "Grammar for this lesson",
+    "sentences": "Useful sentences",
+    "more": "More ways to learn",
+    "nextLesson": "Next lesson",
+    "levelText": {
+      "beginner": "Everyday words and simple sentences.",
+      "intermediate": "Office, travel and longer conversations.",
+      "advanced": "Leadership, business and fluent speech."
+    }
+  },
+  "Quiz": {
+    "title": "Quizzes",
+    "titleMr": "प्रश्नमंजुषा",
+    "description": "Every quiz is new. Pick one and test yourself.",
+    "length": "Questions",
+    "level": "Words from",
+    "anyLevel": "Any level",
+    "start": "Start quiz",
+    "loading": "Preparing your quiz…",
+    "question": "Question {{number}} of {{total}}",
+    "score": "Score: {{score}}",
+    "correct": "Correct! बरोबर!",
+    "incorrect": "Not quite. चूक.",
+    "rightAnswer": "Right answer: {{answer}}",
+    "next": "Next question",
+    "finish": "See result",
+    "resultTitle": "Quiz complete",
+    "resultText": "You got {{score}} of {{total}} right.",
+    "great": "Excellent! खूप छान!",
+    "good": "Good work! चांगले!",
+    "keep": "Keep practising. सराव करत राहा.",
+    "retryWrong": "Retry incorrect questions ({{total}})",
+    "again": "New quiz",
+    "review": "Review your answers",
+    "yourAnswer": "Your answer: {{answer}}",
+    "seeWord": "See word",
+    "best": "Best {{score}}%",
+    "notTaken": "Not taken yet",
+    "empty": "There are no questions for this choice.",
+    "askMarathi": "What is the Marathi meaning of this word?",
+    "askEnglish": "Which English word has this meaning?",
+    "askDefinition": "Which word matches this definition?",
+    "askBlank": "Which word fits the blank?",
+    "askSynonym": "Which word is closest in meaning to this?",
+    "askAntonym": "Which word is the opposite of this?",
+    "matchHelp": "Tap an English word, then its Marathi meaning.",
+    "matchEnglish": "English words",
+    "matchMarathi": "Marathi meanings",
+    "matchTries": "Mistakes: {{total}}",
+    "type": {
+      "mixed": {
+        "name": "Mixed quiz",
+        "text": "All kinds of multiple-choice questions"
+      },
+      "en-mr": {
+        "name": "English to Marathi",
+        "text": "Choose the Marathi meaning"
+      },
+      "mr-en": {
+        "name": "Marathi to English",
+        "text": "Choose the English word"
+      },
+      "vocabulary": {
+        "name": "Vocabulary quiz",
+        "text": "Match a definition to its word"
+      },
+      "fill-blank": {
+        "name": "Fill in the blanks",
+        "text": "Complete the sentence"
+      },
+      "choose-word": {
+        "name": "Choose the correct word",
+        "text": "Pick the word that fits"
+      },
+      "correction": {
+        "name": "Sentence correction",
+        "text": "Find the correct sentence"
+      },
+      "grammar": {
+        "name": "Grammar quiz",
+        "text": "Tenses, articles and more"
+      },
+      "synonym-antonym": {
+        "name": "Synonyms and antonyms",
+        "text": "Same or opposite meaning"
+      },
+      "match": {
+        "name": "Match the following",
+        "text": "Pair words with meanings"
+      }
+    }
+  },
+  "Interview": {
+    "title": "Interview English",
+    "titleMr": "मुलाखतीची तयारी",
+    "description": "{{total}} questions with sample answers.",
+    "find": "Find a question",
+    "question": "Interview question",
+    "answer": "Sample answer",
+    "explanation": "मराठी स्पष्टीकरण",
+    "vocabulary": "Important vocabulary",
+    "alternatives": "Other professional answers",
+    "words": "Words for interviews",
+    "count": "{{total}} questions",
+    "showAnswer": "Practise first: say your own answer, then compare."
+  },
+  "Saved": {
+    "title": "Saved",
+    "titleMr": "जतन केलेले",
+    "description": "Everything you bookmarked, in one place.",
+    "find": "Search saved items",
+    "emptyTitle": "Nothing saved yet",
+    "emptyText": "Tap the bookmark on any word, sentence, grammar topic or question.",
+    "kind": {
+      "word": "Words",
+      "sentence": "Sentences",
+      "grammar": "Grammar",
+      "interview": "Interview"
+    }
+  },
+  "Progress": {
+    "title": "Learning Progress",
+    "titleMr": "तुमची प्रगती",
+    "description": "See how far you have come.",
+    "week": "Last 7 days",
+    "weekLabel": "{{day}}: {{total}} words learned",
+    "byCategory": "Words by topic",
+    "quizHistory": "Recent quizzes",
+    "noQuizzes": "Finish a quiz to see your scores here.",
+    "takeQuiz": "Take a quiz",
+    "practice": "Lesson practice"
+  },
+  "Settings": {
+    "title": "Settings",
+    "titleMr": "सेटिंग्ज",
+    "description": "Saved on this device only.",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "level": "Learning level",
+    "goal": "Daily goal",
+    "goalWords": "{{total}} words",
+    "reset": "Reset progress",
+    "resetText": "Deletes learned words, saved items, scores and history from this device.",
+    "resetConfirm": "Delete all your progress? This can’t be undone.",
+    "resetDone": "Your progress was reset."
+  },
+  "Profile": {
+    "title": "Profile",
+    "titleMr": "माझे प्रोफाइल",
+    "learner": "{{level}} learner",
+    "menu": "More"
+  }
+}

@@ -1,0 +1,176 @@
+@import '../styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.spinner {
+  display: none !important;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-surface-page text-ink font-sans;
+  }
+
+  label {
+    font-weight: 600 !important;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.app-spinner {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--selected) 15%, transparent);
+  border-top-color: var(--selected);
+  animation: app-spinner-spin 0.8s linear infinite;
+}
+.app-spinner--on-color {
+  border-color: currentColor;
+  border-top-color: transparent;
+  opacity: 0.9;
+}
+@keyframes app-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ReactDataTable normal view: column renderers hardcode dense-sized text, so bump it one step. */
+.data-table-cell-normal .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.data-table-cell-normal .text-\[11px\] {
+  font-size: 0.75rem;
+}
+
+.data-table-cell-normal .text-\[10px\] {
+  font-size: 0.6875rem;
+}
+
+/* react-colorful injects its own unlayered styles, so these stay unlayered with a higher specificity. */
+.react-colorful.color-picker {
+  width: 232px;
+  height: auto;
+  gap: 12px;
+}
+
+.color-picker .react-colorful__saturation {
+  flex: none;
+  height: 152px;
+  border-bottom: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.color-picker .react-colorful__hue,
+.color-picker .react-colorful__alpha,
+.color-picker .react-colorful__last-control {
+  flex: none;
+  height: 12px;
+  border-radius: 9999px;
+}
+
+.color-picker .react-colorful__alpha-gradient {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.color-picker .react-colorful__pointer {
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15), 0 2px 6px rgb(0 0 0 / 0.3);
+  transition: transform 120ms ease-out;
+}
+
+.color-picker .react-colorful__interactive:focus .react-colorful__pointer {
+  transform: translate(-50%, -50%) scale(1.15);
+}
+
+/* Field cards fade and rise in one after another; --i is the card's position (capped so long lists don't lag).
+   `backwards` only holds the start frame during the delay, so hover transforms still work afterwards. */
+@keyframes field-card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.field-card-enter {
+  animation: field-card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(min(var(--i, 0), 15) * 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-card-enter { animation: none; }
+}
+
+@keyframes phone-screen-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.phone-screen-enter { animation: phone-screen-enter 0.45s ease-out 0.7s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-screen-enter { animation: none; }
+}
+
+/* License page: a light that sweeps along the used part of the period bar. */
+@keyframes license-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+/* License history: the track line draws from left to right; --i delays each segment. */
+@keyframes license-track-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.license-track-draw {
+  transform-origin: left center;
+  animation: license-track-draw 0.5s ease-out backwards;
+  animation-delay: calc(0.35s + min(var(--i, 0), 12) * 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .license-track-draw { animation: none; }
+}
+
+@keyframes mat-autofill-start { from { outline-color: transparent; } to { outline-color: transparent; } }
+@keyframes mat-autofill-cancel { from { outline-color: transparent; } to { outline-color: transparent; } }
+.mat-input:-webkit-autofill {
+  animation-name: mat-autofill-start;
+  animation-duration: 1ms;
+}
+.mat-input:not(:-webkit-autofill) {
+  animation-name: mat-autofill-cancel;
+  animation-duration: 1ms;
+}
+.mat-input:-webkit-autofill,
+.mat-input:-webkit-autofill:hover,
+.mat-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  /* Hides the browser's autofill colour by painting it only behind the letters, so the card shows through in both themes. */
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html,
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #dde0e6 transparent;
+}
+html.dark,
+.dark .thin-scrollbar {
+  scrollbar-color: #3a3a3a transparent;
+}

@@ -1,0 +1,125 @@
+:root {
+  /* Colours: light */
+  --selected: #007a84;
+  --focus: #007a84;
+  --scrim: rgba(16, 21, 28, 0.48);
+  --surface-page: #f5f6f8;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eceef1;
+  --surface-selected: #ffffff;
+  --surface-inverse: #10151c;
+  --border: #e4e6ea;
+  --border-strong: #c9ccd2;
+  --border-control: #7d838c;
+  --ink: #191c1f;
+  --ink-secondary: #4a4f57;
+  --ink-muted: #62676f;
+  --ink-inverse: #ffffff;
+  --brand-charcoal: #333333;
+  --brand-teal: #00b3c1;
+  --brand-teal-strong: #00a3b0;
+  --brand-teal-text: #007a84;
+  --brand-teal-tint: #e0f5f7;
+  --brand-blue: #3a669b;
+  --brand-blue-strong: #2f5585;
+  --brand-blue-text: #3a669b;
+  --brand-blue-tint: #e6ecf4;
+  --on-brand-teal: #0b1417;
+  --on-brand-blue: #ffffff;
+  --on-selected: #ffffff;
+  --on-warning: #1f1400;
+  --on-danger: #ffffff;
+  --control-thumb: #ffffff;
+  --success: #15803d;
+  --success-text: #166534;
+  --success-tint: #e3f5e9;
+  --warning: #f5a524;
+  --warning-text: #8a4b00;
+  --warning-tint: #fdf0d8;
+  --danger: #d92d35;
+  --danger-text: #b4232a;
+  --danger-tint: #fdeaea;
+  --info: var(--brand-blue);
+  --info-text: var(--brand-blue-text);
+  --info-tint: var(--brand-blue-tint);
+
+  /* Fonts */
+  --font-sans: var(--font-geist-sans), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Radius */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Shadows: PROVISIONAL. The manual names these four but the values were not supplied. */
+  --shadow-sm: 0 1px 2px rgba(16, 21, 28, 0.08);
+  --shadow-md: 0 4px 12px rgba(16, 21, 28, 0.1);
+  --shadow-lg: 0 16px 48px rgba(16, 21, 28, 0.18);
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--focus) 30%, transparent);
+
+  /* Sizes */
+  --size-control-sm: 36px;
+  --size-control-md: 44px;
+  --size-control-lg: 52px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-icon-lg: 24px;
+  --size-content: 1200px;
+  --size-reading: 680px;
+
+  --opacity-disabled: 0.4;
+
+  /* Layers */
+  --z-dropdown: 1000;
+  --z-overlay: 1100;
+  --z-toast: 1200;
+}
+
+.dark {
+  /* Colours: dark. Tokens with the same value in both themes are not repeated. */
+  --selected: #00b3c1;
+  --focus: #40c6d0;
+  --scrim: rgba(0, 0, 0, 0.64);
+  --surface-page: #0b0d10;
+  --surface-raised: #16191e;
+  --surface-sunken: #1f2329;
+  --surface-selected: #30353d;
+  --surface-inverse: #f5f6f8;
+  --border: #2a2f36;
+  --border-strong: #454b54;
+  --border-control: #6b727c;
+  --ink: #f5f6f8;
+  --ink-secondary: #b4b9c1;
+  --ink-muted: #9097a1;
+  --ink-inverse: #10151c;
+  --brand-teal-strong: #33c2cd;
+  --brand-teal-text: #40c6d0;
+  --brand-teal-tint: #0c3035;
+  --brand-blue-strong: #4a77ad;
+  --brand-blue-text: #8aa8cc;
+  --brand-blue-tint: #17243a;
+  --on-selected: #0b1417;
+  --on-danger: #1a0506;
+  --success: #2fbf71;
+  --success-text: #5dd394;
+  --success-tint: #0f2a1c;
+  --warning: #f5b041;
+  --warning-text: #f7c46c;
+  --warning-tint: #33240b;
+  --danger: #f2555a;
+  --danger-text: #ff8a8d;
+  --danger-tint: #3a1416;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* Menus render at the end of <body>, so one opened from inside a dialog must rise above that dialog. */
+body:has([role='dialog'][data-state='open']) {
+  --z-dropdown: 1150;
+}
